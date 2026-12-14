@@ -82,6 +82,9 @@ onBeforeUnmount(() => observer?.disconnect())
       >
         {{ s.title }}
       </a>
+      <div class="kit__group">Наброски экранов</div>
+      <NuxtLink to="/demo/stock">Склад — остатки</NuxtLink>
+      <NuxtLink to="/demo/journals">Журналы</NuxtLink>
       <div class="kit__foot">
         @totaling/ui<br />
         COMPONENTS.md — правила и примеры
@@ -157,6 +160,14 @@ onBeforeUnmount(() => observer?.disconnect())
   background: var(--tl-brand-2);
   color: var(--tl-brand-ink);
   font-weight: 600;
+}
+.kit__group {
+  margin: 18px 10px 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--tl-ink-3);
 }
 .kit__foot {
   margin: auto 10px 0;

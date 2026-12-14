@@ -1,5 +1,10 @@
 # Изменения
 
+## Не выпущено
+
+- Витрина: наброски экранов «Склад → Остатки» и «Журналы» (`/demo/stock`, `/demo/journals`), перенесены из
+  `totaling-manager-next-new` (`/ui-kit-stock`, `/ui-kit-journals`); каркас `layouts/demo.vue`.
+
 ## 0.1.0 — 14.12.2026
 
 Первый выпуск: набор Tl* вынесен из `totaling-manager-next-new` в отдельный пакет.

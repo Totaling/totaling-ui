@@ -1,7 +1,7 @@
 <template>
   <TlProvider>
     <div class="kit-app">
-      <NuxtPage />
+      <NuxtLayout><NuxtPage /></NuxtLayout>
     </div>
   </TlProvider>
 </template>
