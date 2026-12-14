@@ -1,0 +1,11 @@
+node_modules
+.nuxt
+.output
+.data
+.cache
+dist
+playground/.nuxt
+playground/.output
+*.log
+.DS_Store
+*.tgz

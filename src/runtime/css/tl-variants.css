@@ -1,0 +1,309 @@
+/*
+ * Система вариантов набора Tl*. Общие классы, из которых компоненты
+ * собирают внешний вид:
+ *
+ *   цвет       .tl-c-{brand|neutral|dark|green|amber|red|blue}
+ *   заливка    .tl-paint-{solid|soft|outline|ghost|link} (+ .tl-hov — реакция на наведение)
+ *   размер     .tl-sz-{xs|sm|md|lg}             — для кнопок, полей, переключателей
+ *   форма      .tl-sh-{default|square|pill|circle}
+ *   поверхность .tl-surface-{card|flat|outline|soft|tinted|solid|plain} — для блоков
+ *   тень       .tl-elev-{0|1|2|3}
+ *   скругление блока .tl-rad-{none|sm|md}
+ *   плотность  .tl-dens-{compact|default|comfortable}
+ *
+ * Классы только задают CSS-переменные и раскраску; раскладку каждый компонент
+ * описывает сам. Компонент всегда ставит класс цвета, размера и формы (даже
+ * умолчание) — так переменные не «протекают» от родителя к вложенному.
+ * Своих hex здесь нет: только шаги шкал из tl-tokens.css.
+ */
+
+/* ===================== цвета ===================== */
+/* --c-solid   заливка solid          --c-solid-h  она же при наведении
+   --c-on      текст на заливке       --c-text     текст outline / ghost / link
+   --c-ink     текст на soft          --c-soft     фон soft     --c-soft-h  при наведении
+   --c-wash    едва заметный фон      --c-line     рамка        --c-line-h  при наведении */
+.tl-c-brand {
+  --c-solid: var(--tl-brand-500);
+  --c-solid-h: var(--tl-brand-600);
+  --c-on: var(--tl-on);
+  --c-text: var(--tl-brand-700);
+  --c-ink: var(--tl-brand-800);
+  --c-soft: var(--tl-brand-100);
+  --c-soft-h: var(--tl-brand-150);
+  --c-wash: var(--tl-brand-50);
+  --c-line: var(--tl-brand-200);
+  --c-line-h: var(--tl-brand-300);
+}
+/* нейтральный: заливка и мягкий фон — своя холодная шкала, текст на заливке белый;
+   рамка и ховер outline — те же линии и фон, что у панелей и полей (как .btn в прототипе) */
+.tl-c-neutral {
+  --c-solid: var(--tl-neutral-500);
+  --c-solid-h: var(--tl-neutral-600);
+  --c-on: var(--tl-on);
+  --c-text: var(--tl-ink);
+  --c-ink: var(--tl-neutral-800);
+  --c-soft: var(--tl-neutral-100);
+  --c-soft-h: var(--tl-neutral-150);
+  --c-wash: var(--tl-head);
+  --c-line: var(--tl-line);
+  --c-line-h: var(--tl-line-strong);
+}
+.tl-c-dark {
+  --c-solid: var(--tl-ink);
+  --c-solid-h: #000;
+  --c-on: var(--tl-on);
+  --c-text: var(--tl-ink);
+  --c-ink: var(--tl-ink);
+  --c-soft: #e8e7ee;
+  --c-soft-h: #dcdae5;
+  --c-wash: #f5f4f8;
+  --c-line: var(--tl-line-strong);
+  --c-line-h: var(--tl-ink);
+}
+.tl-c-green {
+  --c-solid: var(--tl-green-500);
+  --c-solid-h: var(--tl-green-600);
+  --c-on: var(--tl-on);
+  --c-text: var(--tl-green-700);
+  --c-ink: var(--tl-green-800);
+  --c-soft: var(--tl-green-100);
+  --c-soft-h: var(--tl-green-150);
+  --c-wash: var(--tl-green-50);
+  --c-line: var(--tl-green-200);
+  --c-line-h: var(--tl-green-300);
+}
+.tl-c-amber {
+  --c-solid: var(--tl-amber-500);
+  --c-solid-h: var(--tl-amber-600);
+  --c-on: var(--tl-ink);
+  --c-text: var(--tl-amber-700);
+  --c-ink: var(--tl-amber-800);
+  --c-soft: var(--tl-amber-100);
+  --c-soft-h: var(--tl-amber-150);
+  --c-wash: var(--tl-amber-50);
+  --c-line: var(--tl-amber-200);
+  --c-line-h: var(--tl-amber-300);
+}
+.tl-c-red {
+  --c-solid: var(--tl-red-500);
+  --c-solid-h: var(--tl-red-600);
+  --c-on: var(--tl-on);
+  --c-text: var(--tl-red-700);
+  --c-ink: var(--tl-red-800);
+  --c-soft: var(--tl-red-100);
+  --c-soft-h: var(--tl-red-150);
+  --c-wash: var(--tl-red-50);
+  --c-line: var(--tl-red-200);
+  --c-line-h: var(--tl-red-300);
+}
+.tl-c-blue {
+  --c-solid: var(--tl-blue-500);
+  --c-solid-h: var(--tl-blue-600);
+  --c-on: var(--tl-on);
+  --c-text: var(--tl-blue-700);
+  --c-ink: var(--tl-blue-800);
+  --c-soft: var(--tl-blue-100);
+  --c-soft-h: var(--tl-blue-150);
+  --c-wash: var(--tl-blue-50);
+  --c-line: var(--tl-blue-200);
+  --c-line-h: var(--tl-blue-300);
+}
+
+/* ===================== заливка ===================== */
+.tl-paint-solid {
+  background: var(--c-solid);
+  color: var(--c-on);
+  border-color: var(--c-solid);
+}
+.tl-paint-soft {
+  background: var(--c-soft);
+  color: var(--c-ink);
+  border-color: transparent;
+}
+.tl-paint-outline {
+  background: var(--tl-card);
+  color: var(--c-text);
+  border-color: var(--c-line);
+}
+.tl-paint-ghost {
+  background: transparent;
+  color: var(--c-text);
+  border-color: transparent;
+}
+.tl-paint-link {
+  background: transparent;
+  color: var(--c-text);
+  border-color: transparent;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 3px;
+}
+.tl-hov {
+  transition:
+    background-color var(--tl-dur) var(--tl-ease),
+    border-color var(--tl-dur) var(--tl-ease),
+    color var(--tl-dur) var(--tl-ease),
+    box-shadow var(--tl-dur) var(--tl-ease),
+    text-decoration-color var(--tl-dur) var(--tl-ease);
+}
+.tl-hov.tl-paint-solid:hover:not(:disabled) {
+  background: var(--c-solid-h);
+  border-color: var(--c-solid-h);
+}
+.tl-hov.tl-paint-soft:hover:not(:disabled) {
+  background: var(--c-soft-h);
+}
+.tl-hov.tl-paint-outline:hover:not(:disabled) {
+  background: var(--c-wash);
+  border-color: var(--c-line-h);
+}
+.tl-hov.tl-paint-ghost:hover:not(:disabled) {
+  background: var(--c-soft);
+}
+.tl-hov.tl-paint-link:hover:not(:disabled) {
+  text-decoration-color: currentColor;
+}
+.tl-hov:focus-visible {
+  outline: none;
+  box-shadow: var(--tl-ring);
+}
+
+/* ===================== размер контролов ===================== */
+/* --tl-h высота, --tl-fs шрифт, --tl-px отступ по бокам, --tl-gi зазор
+   иконка–текст, --tl-ic размер иконки, --tl-rad-def скругление по умолчанию */
+.tl-sz-xs {
+  --tl-h: 28px;
+  --tl-fs: 12.5px;
+  --tl-px: 10px;
+  --tl-gi: 5px;
+  --tl-ic: 15px;
+  --tl-rad-def: var(--tl-r-sm);
+}
+.tl-sz-sm {
+  --tl-h: 32px;
+  --tl-fs: 13px;
+  --tl-px: 12px;
+  --tl-gi: 6px;
+  --tl-ic: 16px;
+  --tl-rad-def: var(--tl-r-sm);
+}
+.tl-sz-md {
+  --tl-h: 38px;
+  --tl-fs: 14px;
+  --tl-px: 16px;
+  --tl-gi: 7px;
+  --tl-ic: 18px;
+  --tl-rad-def: var(--tl-r-md);
+}
+.tl-sz-lg {
+  --tl-h: 44px;
+  --tl-fs: 15px;
+  --tl-px: 18px;
+  --tl-gi: 8px;
+  --tl-ic: 20px;
+  --tl-rad-def: var(--tl-r-md);
+}
+
+/* ===================== форма контролов ===================== */
+.tl-sh-default {
+  --tl-rad: var(--tl-rad-def);
+}
+.tl-sh-square {
+  --tl-rad: var(--tl-r-xs);
+}
+.tl-sh-pill {
+  --tl-rad: var(--tl-r-pill);
+}
+.tl-sh-circle {
+  --tl-rad: 50%;
+}
+
+/* ===================== поверхность блоков ===================== */
+.tl-surface-card {
+  background: var(--tl-card);
+  border: 1px solid var(--tl-line);
+  box-shadow: var(--tl-sh);
+}
+.tl-surface-flat {
+  background: var(--tl-card);
+  border: 1px solid var(--tl-line);
+}
+.tl-surface-outline {
+  background: transparent;
+  border: 1px dashed var(--tl-line-strong);
+}
+.tl-surface-soft {
+  background: var(--tl-head);
+  border: 1px solid var(--tl-line-2);
+}
+.tl-surface-tinted {
+  background: var(--c-wash);
+  border: 1px solid var(--c-line);
+  --tl-head: var(--c-soft);
+  --tl-line-2: var(--c-line);
+  --tl-ink-3: var(--c-ink);
+}
+.tl-surface-solid {
+  background: var(--c-solid);
+  border: 1px solid var(--c-solid);
+  color: var(--c-on);
+  /* текст и линии внутри — светлые: токены переопределяются локально */
+  --tl-ink: var(--c-on);
+  --tl-ink-2: color-mix(in srgb, var(--c-on) 88%, transparent);
+  --tl-ink-3: color-mix(in srgb, var(--c-on) 72%, transparent);
+  --tl-line: color-mix(in srgb, var(--c-on) 24%, transparent);
+  --tl-line-2: color-mix(in srgb, var(--c-on) 16%, transparent);
+  --tl-head: color-mix(in srgb, var(--c-on) 8%, transparent);
+  --tl-soft: color-mix(in srgb, var(--c-on) 16%, transparent);
+}
+.tl-surface-plain {
+  background: transparent;
+  border: 1px solid transparent;
+}
+
+/* ===================== тень ===================== */
+.tl-elev-0 {
+  box-shadow: none;
+}
+.tl-elev-1 {
+  box-shadow: var(--tl-sh);
+}
+.tl-elev-2 {
+  box-shadow: var(--tl-sh-pop);
+}
+.tl-elev-3 {
+  box-shadow: var(--tl-sh-modal);
+}
+
+/* ===================== скругление блоков ===================== */
+.tl-rad-none {
+  --tl-box-rad: 0px;
+}
+.tl-rad-sm {
+  --tl-box-rad: var(--tl-r-sm);
+}
+.tl-rad-md {
+  --tl-box-rad: var(--tl-r);
+}
+
+/* ===================== плотность блоков ===================== */
+.tl-dens-compact {
+  --tl-pad-x: 16px;
+  --tl-pad-y: 12px;
+}
+.tl-dens-default {
+  --tl-pad-x: 22px;
+  --tl-pad-y: 18px;
+}
+.tl-dens-comfortable {
+  --tl-pad-x: 28px;
+  --tl-pad-y: 26px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tl-hov {
+    transition: none;
+  }
+}

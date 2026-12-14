@@ -1,0 +1,341 @@
+/*
+ * Слой всплывающих элементов Tl*: окна, выпадашки, подсказки, тосты.
+ * Поведение — Reka UI (фокус, клавиатура, позиционирование, порталы), вид — здесь.
+ * Всё всплывающее рендерится порталом в <body>, вне .v-application.
+ *
+ *   .tl-pop          — поверхность выпадашки (TlMenu, TlSelect, TlAutocomplete, TlPopover)
+ *   .tl-pop__item    — пункт списка; подсветка с клавиатуры и мышью — [data-highlighted]
+ *   .tl-pop__sep     — разделитель, .tl-pop__label — серая подпись группы
+ *
+ * Слои выше оверлеев Vuetify (v-overlay ≈ 2000–2400): пока живы экраны на v-dialog,
+ * наши выпадашки внутри них должны быть сверху. Обратное не работает — v-select внутри
+ * TlModal окажется под окном, поэтому внутри TlModal только поля Tl*.
+ */
+:root {
+  --tl-z-modal: 3000;
+  --tl-z-pop: 3100;
+  --tl-z-tip: 3200;
+  --tl-z-toast: 3300;
+}
+
+/* ===== блокировка прокрутки под окном и списком =====
+   Reka блокирует прокрутку через overflow: hidden на <body>. У нас прокручивается <html>
+   (так настроен Vuetify), и <body> от этого становится отдельным scroll-контейнером —
+   липкие элементы (шапка экрана, меню витрины) уезжают. Переносим блокировку на <html>. */
+html:has(> body[style*='overflow: hidden']) {
+  overflow: hidden !important;
+}
+body[style*='overflow: hidden'] {
+  overflow: visible !important;
+}
+
+/* ===== поверхность выпадашки ===== */
+.tl-pop {
+  z-index: var(--tl-z-pop);
+  box-sizing: border-box;
+  min-width: 160px;
+  max-height: min(360px, var(--reka-popper-available-height, 360px));
+  padding: 6px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--tl-card);
+  border: 1px solid var(--tl-line);
+  border-radius: var(--tl-r-lg);
+  box-shadow: var(--tl-sh-pop);
+  color: var(--tl-ink);
+  font-family: var(--tl-font);
+  font-size: 14px;
+  line-height: 1.4;
+  transform-origin: var(--reka-popper-transform-origin);
+  outline: none;
+}
+/* список по ширине поля (TlSelect, TlAutocomplete) */
+.tl-pop--anchor {
+  min-width: var(--reka-popper-anchor-width);
+}
+
+.tl-pop__item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 12px;
+  border: none;
+  border-radius: var(--tl-r-sm);
+  background: none;
+  color: var(--tl-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  outline: none;
+  user-select: none;
+}
+.tl-pop__item[data-highlighted] {
+  background: var(--tl-active);
+}
+.tl-pop__item[data-disabled] {
+  opacity: 0.45;
+  cursor: default;
+}
+.tl-pop__item--danger {
+  color: var(--tl-red);
+}
+.tl-pop__item--danger[data-highlighted] {
+  background: var(--tl-red-bg);
+}
+.tl-pop__item .tl-icon {
+  font-size: 18px;
+  color: var(--tl-ink-3);
+}
+.tl-pop__item--danger .tl-icon {
+  color: var(--tl-red);
+}
+.tl-pop__label {
+  padding: 6px 12px 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--tl-ink-3);
+}
+.tl-pop__sep {
+  height: 1px;
+  margin: 5px 0;
+  border: none;
+  background: var(--tl-line-2);
+}
+.tl-pop__empty {
+  padding: 9px 12px;
+  color: var(--tl-ink-3);
+}
+
+/* ===== появление: сдвиг на 4px со стороны якоря ===== */
+.tl-pop[data-side='bottom'],
+.tl-tip[data-side='bottom'] {
+  --tl-pop-dy: -4px;
+}
+.tl-pop[data-side='top'],
+.tl-tip[data-side='top'] {
+  --tl-pop-dy: 4px;
+}
+.tl-pop[data-side='left'],
+.tl-tip[data-side='left'] {
+  --tl-pop-dx: 4px;
+}
+.tl-pop[data-side='right'],
+.tl-tip[data-side='right'] {
+  --tl-pop-dx: -4px;
+}
+@keyframes tl-pop-in {
+  from {
+    opacity: 0;
+    transform: translate(var(--tl-pop-dx, 0), var(--tl-pop-dy, 0)) scale(0.98);
+  }
+}
+@keyframes tl-pop-out {
+  to {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+.tl-pop[data-state='open'],
+.tl-tip[data-state='delayed-open'],
+.tl-tip[data-state='instant-open'] {
+  animation: tl-pop-in var(--tl-dur) var(--tl-ease);
+}
+.tl-pop[data-state='closed'],
+.tl-tip[data-state='closed'] {
+  animation: tl-pop-out 0.1s ease-in forwards;
+}
+
+/* ===== подсказка (TlTooltip) ===== */
+.tl-tip {
+  z-index: var(--tl-z-tip);
+  box-sizing: border-box;
+  padding: 8px 12px;
+  border-radius: var(--tl-r-md);
+  font-family: var(--tl-font);
+  font-size: 13px;
+  line-height: 1.4;
+  transform-origin: var(--reka-popper-transform-origin);
+  box-shadow: var(--tl-sh-pop);
+}
+.tl-tip--dark {
+  background: var(--tl-ink);
+  color: var(--tl-on);
+}
+/* тёмная подложка: компоненты внутри (TlAmount, TlBadge…) берут светлые токены текста */
+.tl-tip--dark > * {
+  --tl-ink: var(--tl-on);
+  --tl-ink-2: color-mix(in srgb, var(--tl-on) 85%, transparent);
+  --tl-ink-3: color-mix(in srgb, var(--tl-on) 65%, transparent);
+}
+.tl-tip--light {
+  background: var(--tl-card);
+  color: var(--tl-ink-2);
+  border: 1px solid var(--tl-line);
+}
+
+/* ===== окно (TlModal) ===== */
+.tl-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--tl-z-modal);
+  background: var(--tl-scrim);
+}
+@keyframes tl-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes tl-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes tl-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+@keyframes tl-modal-out {
+  to {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+}
+@keyframes tl-side-in-right {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes tl-side-out-right {
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes tl-side-in-left {
+  from {
+    transform: translateX(-100%);
+  }
+}
+@keyframes tl-side-out-left {
+  to {
+    transform: translateX(-100%);
+  }
+}
+.tl-scrim[data-state='open'] {
+  animation: tl-fade-in 0.18s var(--tl-ease);
+}
+.tl-scrim[data-state='closed'] {
+  animation: tl-fade-out 0.14s ease-in forwards;
+}
+
+/* ===== тосты (TlToaster): тёмная плашка внизу по центру, как в прототипе ===== */
+.tl-toasts {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: var(--tl-z-toast);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transform: translateX(-50%);
+  outline: none;
+}
+.tl-toast {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  box-sizing: border-box;
+  max-width: 520px;
+  padding: 13px 20px 13px 16px;
+  border-radius: var(--tl-r-lg);
+  background: var(--tl-ink);
+  color: var(--tl-on);
+  box-shadow: var(--tl-sh-toast);
+  font-family: var(--tl-font);
+  font-size: 14.5px;
+  font-weight: 500;
+  line-height: 1.4;
+  cursor: pointer;
+  /* открытая модалка выключает клики по странице — тостам их возвращаем */
+  pointer-events: auto;
+  user-select: none;
+}
+.tl-toast__ic {
+  font-size: 20px;
+  color: var(--tl-blue-300);
+}
+.tl-toast[data-status='success'] .tl-toast__ic {
+  color: var(--tl-green-300);
+}
+.tl-toast[data-status='error'] .tl-toast__ic {
+  color: var(--tl-red-300);
+}
+.tl-toast[data-status='warning'] .tl-toast__ic {
+  color: var(--tl-amber-300);
+}
+.tl-toast__text {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.tl-toast[data-limited] {
+  display: none;
+}
+@keyframes tl-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@keyframes tl-toast-out {
+  to {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes tl-toast-swipe-out {
+  from {
+    transform: translateY(var(--reka-toast-swipe-end-y));
+  }
+  to {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+}
+.tl-toast[data-state='open'] {
+  animation: tl-toast-in 0.18s var(--tl-ease);
+}
+.tl-toast[data-state='closed'] {
+  animation: tl-toast-out 0.14s ease-in forwards;
+}
+.tl-toast[data-swipe='move'] {
+  transform: translateY(var(--reka-toast-swipe-move-y));
+}
+.tl-toast[data-swipe='cancel'] {
+  transform: translateY(0);
+  transition: transform 0.2s ease-out;
+}
+.tl-toast[data-swipe='end'] {
+  animation: tl-toast-swipe-out 0.1s ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tl-pop[data-state],
+  .tl-tip[data-state],
+  .tl-scrim[data-state],
+  .tl-toast[data-state] {
+    animation-duration: 1ms !important;
+  }
+}

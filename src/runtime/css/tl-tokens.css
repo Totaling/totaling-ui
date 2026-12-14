@@ -1,0 +1,236 @@
+/*
+ * Дизайн-токены набора компонентов Tl* (@totaling/ui).
+ * Источник — дизайн-прототип totaling-handoff/prototype/styles.css (:root).
+ *
+ * Все переменные с префиксом --tl-, чтобы не пересекаться с Vuetify и старой
+ * вёрсткой. Файл только объявляет переменные и пару утилит с префиксом tl-:
+ * глобальных правил для body, button, table и т. п. здесь нет, существующие
+ * страницы от его подключения не меняются.
+ *
+ * Палитра — шкалы по шагам (подобраны в OKLCH под бренд #6A45DE):
+ *   50 едва заметный фон · 100 мягкий фон · 150 мягкий при наведении
+ *   200 рамка · 300 рамка при наведении / неактивное
+ *   500 заливка · 600 заливка при наведении · 700 текст и суммы · 800 текст на мягком фоне
+ * Заливки 500 светлее и чище, чем цвета текста 700. Текст на заливке (--c-on):
+ * белый у brand, green, red, blue, neutral; тёмный (--tl-ink) у amber —
+ * белый на нём нечитаем (1.6:1).
+ *
+ * Нейтральная шкала (холодная, #899CA4) — только для цвета neutral (кнопки,
+ * бейджи). Поверхности и линии экрана (--tl-line, --tl-head, --tl-soft,
+ * --tl-active) от неё не зависят и остаются как в прототипе.
+ */
+:root {
+  /* ---------- палитра ---------- */
+  --tl-brand-50: #f9f8ff;
+  --tl-brand-100: #f0eeff;
+  --tl-brand-150: #e7e3ff;
+  --tl-brand-200: #dad5ff;
+  --tl-brand-300: #bdb3f7;
+  --tl-brand-500: #7b5dda;
+  --tl-brand-600: #6948cb;
+  --tl-brand-700: #5c3eb9;
+  --tl-brand-800: #442994;
+
+  --tl-neutral-50: #f5fafd;
+  --tl-neutral-100: #ecf3f7;
+  --tl-neutral-150: #e1ebf0;
+  --tl-neutral-200: #d2dfe4;
+  --tl-neutral-300: #b1c1c8;
+  --tl-neutral-500: #899ca4;
+  --tl-neutral-600: #778c94;
+  --tl-neutral-700: #526770;
+  --tl-neutral-800: #2e4048;
+
+  --tl-green-50: #f5fbf5;
+  --tl-green-100: #e8f6e8;
+  --tl-green-150: #daefda;
+  --tl-green-200: #c7e4c8;
+  --tl-green-300: #9ecba0;
+  --tl-green-500: #379544;
+  --tl-green-600: #1b8334;
+  --tl-green-700: #0c6f2c;
+  --tl-green-800: #00551e;
+
+  --tl-amber-50: #fff9e4;
+  --tl-amber-100: #fff2cb;
+  --tl-amber-150: #ffe9b3;
+  --tl-amber-200: #ffde97;
+  --tl-amber-300: #ffd27b;
+  --tl-amber-500: #ffc669;
+  --tl-amber-600: #fba52a;
+  --tl-amber-700: #a4630a;
+  --tl-amber-800: #7f4904;
+
+  --tl-red-50: #fff5f3;
+  --tl-red-100: #ffe9e5;
+  --tl-red-150: #ffdcd6;
+  --tl-red-200: #ffcac2;
+  --tl-red-300: #fda198;
+  --tl-red-500: #dd282d;
+  --tl-red-600: #c70018;
+  --tl-red-700: #b40e1b;
+  --tl-red-800: #8c000c;
+
+  --tl-blue-50: #f4faff;
+  --tl-blue-100: #e7f2ff;
+  --tl-blue-150: #d9e9ff;
+  --tl-blue-200: #c7ddfb;
+  --tl-blue-300: #9ec0ee;
+  --tl-blue-500: #3b7bcf;
+  --tl-blue-600: #2368bf;
+  --tl-blue-700: #1c5aac;
+  --tl-blue-800: #104288;
+
+  /* ---------- поверхности ---------- */
+  --tl-app: #f4f3f6; /* фон рабочей области */
+  --tl-card: #ffffff; /* карточки, панели, модалки */
+  --tl-head: #fbfafe; /* шапки и подвалы панелей, ховер строк */
+  --tl-active: #edebf5; /* ховер пунктов меню */
+  --tl-soft: #f2f0f8; /* тихие кнопки и счётчики */
+
+  /* ---------- линии (как в прототипе) ---------- */
+  --tl-line: #e5e2ef;
+  --tl-line-2: #f0edf7;
+  --tl-line-strong: #cfc9e2; /* ховер рамок, неактивные дорожки и точки */
+
+  /* ---------- текст ---------- */
+  --tl-ink: #191531;
+  --tl-ink-2: #53506b;
+  --tl-ink-3: #8a86a0;
+  --tl-ink-4: #c2bed4; /* неактивные точки, пустые аватары */
+  --tl-on: #ffffff; /* текст на заливке */
+
+  /* ---------- плоские алиасы (используются компонентами) ---------- */
+  --tl-brand: var(--tl-brand-500);
+  --tl-brand-ink: var(--tl-brand-700);
+  --tl-brand-2: var(--tl-brand-100);
+  --tl-brand-3: var(--tl-brand-50);
+  --tl-brand-line: var(--tl-brand-200);
+
+  --tl-green: var(--tl-green-700);
+  --tl-green-ink: var(--tl-green-800);
+  --tl-green-bg: var(--tl-green-100);
+  --tl-amber: var(--tl-amber-700);
+  --tl-amber-ink: var(--tl-amber-800);
+  --tl-amber-bg: var(--tl-amber-100);
+  --tl-red: var(--tl-red-700);
+  --tl-red-ink: var(--tl-red-800);
+  --tl-red-bg: var(--tl-red-100);
+  --tl-red-line: var(--tl-red-200);
+  --tl-blue: var(--tl-blue-700);
+  --tl-blue-ink: var(--tl-blue-800);
+  --tl-blue-bg: var(--tl-blue-100);
+
+  /* ---------- шрифты ---------- */
+  --tl-font: 'Golos Text', system-ui, 'Segoe UI', sans-serif;
+  --tl-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  /* ---------- геометрия: только шкала прототипа ---------- */
+  --tl-r-xs: 6px; /* метки, мелкие подсказки */
+  --tl-r-sm: 8px; /* малые кнопки, вложенные списки, чипы-поля */
+  --tl-r-md: 10px; /* кнопки, поля */
+  --tl-r-lg: 12px; /* меню, плитки, тост */
+  --tl-r: 14px; /* панели, карточки */
+  --tl-r-modal: 16px; /* модалки, листы документов */
+  --tl-r-pill: 999px;
+  --tl-gap: 18px;
+  --tl-bar: 60px; /* высота шапки панели */
+
+  /* ---------- тени (как в прототипе) ---------- */
+  --tl-sh: 0 1px 2px rgba(25, 21, 49, 0.05), 0 1px 3px rgba(25, 21, 49, 0.04); /* карточки */
+  --tl-sh-raise: 0 1px 2px rgba(25, 21, 49, 0.06), 0 2px 6px rgba(25, 21, 49, 0.06); /* бегунок, выбранный сегмент */
+  --tl-sh-pop: 0 12px 34px rgba(25, 21, 49, 0.16); /* меню, выпадашки, поповеры */
+  --tl-sh-toast: 0 12px 34px rgba(25, 21, 49, 0.28); /* тост, плавающая панель */
+  --tl-sh-modal: 0 24px 60px rgba(25, 21, 49, 0.22); /* модалки */
+  --tl-scrim: rgba(25, 21, 49, 0.42); /* подложка модалки */
+
+  /* ---------- фокус ---------- */
+  --tl-ring-color: color-mix(in srgb, var(--tl-brand) 30%, transparent);
+  --tl-ring: 0 0 0 3px var(--tl-ring-color);
+
+  /* ---------- движение ---------- */
+  --tl-ease: cubic-bezier(0.2, 0, 0, 1);
+  --tl-dur: 0.14s;
+}
+
+/* Числа и суммы: моноширинный шрифт с табличными цифрами. */
+.tl-num {
+  font-family: var(--tl-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+/* Корень экрана в стиле набора: шрифт и базовый цвет текста. */
+.tl-root {
+  font-family: var(--tl-font);
+  color: var(--tl-ink);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Сетки раскладки по прототипу. */
+.tl-grid {
+  display: grid;
+  gap: var(--tl-gap);
+}
+.tl-grid-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.tl-grid-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.tl-grid-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.tl-grid-5 {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+/* Поле формы на всю ширину сетки: <TlInput class="tl-span-all" …/> */
+.tl-span-all {
+  grid-column: 1 / -1;
+}
+/* Сетка полей формы: плотнее, чем сетка блоков. */
+.tl-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 20px;
+}
+@media (max-width: 700px) {
+  .tl-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* Ряд кнопок и плиток быстрых действий. */
+.tl-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+.tl-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tl-gap);
+}
+@media (max-width: 1180px) {
+  .tl-grid-4,
+  .tl-grid-5 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tl-grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 900px) {
+  .tl-grid-2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 560px) {
+  .tl-grid-3,
+  .tl-grid-4,
+  .tl-grid-5 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

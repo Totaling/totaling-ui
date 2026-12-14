@@ -1,0 +1,55 @@
+{
+  "name": "@totaling/ui",
+  "version": "0.1.0",
+  "description": "Набор компонентов Tl* для кабинетов Totaling (manager-next, lab): Nuxt-модуль на Reka UI, без Vuetify.",
+  "type": "module",
+  "exports": {
+    ".": "./src/module.mjs",
+    "./types": "./src/runtime/utils/tlTypes.ts",
+    "./runtime": "./src/runtime/index.ts",
+    "./css/*": "./src/runtime/css/*"
+  },
+  "main": "./src/module.mjs",
+  "files": [
+    "src",
+    "README.md",
+    "COMPONENTS.md",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "dev": "nuxt dev playground",
+    "build:playground": "nuxt build playground",
+    "typecheck": "nuxt prepare playground && vue-tsc --noEmit -p playground/.nuxt/tsconfig.app.json"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+ssh://git@github.com/Totaling/totaling-ui.git"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@nuxt/kit": "^4.4.0",
+    "reka-ui": "^2.11.0"
+  },
+  "peerDependencies": {
+    "@mdi/font": "^7.4.0",
+    "nuxt": "^4.0.0",
+    "vue": "^3.5.0",
+    "typescript": "^5.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@mdi/font": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@mdi/font": "^7.4.47",
+    "nuxt": "^4.4.8",
+    "vue": "^3.5.39",
+    "vue-tsc": "^3.1.0",
+    "typescript": "^5.9.0"
+  },
+  "license": "UNLICENSED",
+  "private": true
+}

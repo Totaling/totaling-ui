@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Кабинет — Total School</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="demobar">
+  <span>Демо · роль:</span>
+  <button class="rb" data-role="admin" aria-pressed="true" onclick="setRole('admin')">Админ филиала</button>
+  <button class="rb" data-role="chief" aria-pressed="false" onclick="setRole('chief')">Главный админ</button>
+  <button class="rb" data-role="super" aria-pressed="false" onclick="setRole('super')">Супер админ</button>
+  <span id="role-note" style="margin-left:auto"></span>
+</div>
+
+<div class="topbar">
+  <span class="burger" aria-hidden="true"><i></i><i></i><i></i></span>
+  <span class="brand">Total <span style="color:var(--brand)">School</span></span>
+  <span class="avatar" id="who">ЛЕ</span>
+</div>
+
+<div class="shell">
+  <nav class="side">
+    <a href="#" data-scr="dash" aria-current="page" onclick="return go('dash')">Кабинет</a>
+    <a href="#" onclick="return soon('Семьи')">Семьи</a>
+    <a href="#" onclick="return soon('Группы')">Группы</a>
+    <a href="#" onclick="return soon('Расписание')">Расписание</a>
+    <a href="#" onclick="return soon('Платежи')">Платежи</a>
+    <a href="#" data-scr="sklad" onclick="return go('sklad')">Склад</a>
+    <a href="#" data-scr="staff" onclick="return go('staff')">Сотрудники</a>
+  </nav>
+
+  <main class="content">
+    <div class="screen on" id="scr-dash">
+    <div class="page-head">
+      <h1>Кабинет</h1>
+      <span class="page-meta" id="branch-pick"></span>
+    </div>
+
+    <div class="quick" role="group" aria-label="Быстрые действия">
+      <button class="qbtn qbtn-pri" id="qa-pay" type="button" onclick="quickPay()">
+        <svg class="qic" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        <span><b>Внести платёж</b><small>оплата обучения, учебников</small></span></button>
+      <button class="qbtn" id="qa-family" type="button" onclick="quickFamily()">
+        <svg class="qic" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
+        <span><b>Поиск по семье</b><small>по фамилии, телефону, ученику</small></span></button>
+    </div>
+
+    <div id="shift-bar"></div>
+    <div class="kpis" id="kpis"></div>
+    <div id="cash-panel"></div>
+    <div id="shift-strip"></div>
+    <div class="cols" id="shift-extra"></div>
+
+    <div class="cols" style="grid-template-columns:1fr">
+      <section class="panel" aria-labelledby="tasks-h">
+        <div class="panel-head">
+          <h2 id="tasks-h">Задачи</h2>
+          <div class="counters">
+            <span class="hot">Просрочено <b class="num" id="c-over">0</b></span>
+            <span>На сегодня <b class="num" id="c-today">0</b></span>
+          </div>
+          <button class="btn btn-pri" onclick="openNew()">Новая задача</button>
+        </div>
+        <table>
+          <thead><tr>
+            <th scope="col">Задача</th>
+            <th scope="col" class="opt c-state">Состояние</th>
+            <th scope="col" class="c-when">Срок</th>
+            <th scope="col" class="r"><span class="sr">Действия</span></th>
+          </tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <div class="panel-foot"><a href="#" onclick="return false">Все задачи филиала →</a><span style="color:var(--ink-3);font-size:14px;margin-left:8px">показаны 8 из <span class="num" id="t-total">0</span></span></div>
+      </section>
+
+      <section class="panel" aria-labelledby="staff-h">
+        <div class="panel-head">
+          <h2 id="staff-h">Персонал</h2>
+          <div class="counters">
+            <span>Пришли <b class="num" id="c-came">0</b></span>
+            <span class="hot">Опоздания <b class="num" id="c-late">0</b></span>
+          </div>
+        </div>
+        <div id="staff-list"></div>
+        <div class="panel-foot"><a href="#" onclick="return false">Открыть чек-ин →</a></div>
+      </section>
+    </div>
+
+    <div class="mgmt" id="mgmt"></div>
+
+    <section class="panel" aria-labelledby="debt-h" style="margin-top:var(--gap)">
+      <div class="panel-head">
+        <h2 id="debt-h">Должники</h2>
+        <div class="counters">
+          <span>Семей <b class="num" id="c-debt">0</b></span>
+          <span class="hot">Отсрочка истекла <b class="num" id="c-exp">0</b></span>
+        </div>
+        <button class="btn money-col" onclick="toast('Файл debtors.csv выгружен')">Выгрузить список</button>
+      </div>
+      <table>
+        <thead><tr>
+          <th scope="col">Семья</th>
+          <th scope="col" class="opt">Группы</th>
+          <th scope="col" class="opt">Месяц</th>
+          <th scope="col">Состояние</th>
+          <th scope="col" class="r c-when">Сумма</th>
+          <th scope="col" class="r"><span class="sr">Действия</span></th>
+        </tr></thead>
+        <tbody id="debt-rows"></tbody>
+      </table>
+      <div class="panel-foot"><a href="#" onclick="return false">Все должники филиала →</a><span style="color:var(--ink-3);font-size:14px;margin-left:8px">показаны <span class="num">5</span> из <span class="num" id="d-total">0</span></span></div>
+    </section>
+    </div>
+
+    <div class="screen" id="scr-staff"><div id="staff-root"></div></div>
+    <div class="screen" id="scr-sklad"><div id="sk">
+
+
+<div class="sk-tabs-wrap"><nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="overview" role="tab">▦ Обзор остатков</button>
+      <button class="tab" data-tab="journal" role="tab">☰ Журнал документов</button>
+      <button class="tab sk-super" data-tab="intake-hq" role="tab">↧ Приём (руководство)</button>
+      <button class="tab sk-mgmt" data-tab="dispatch-hq" role="tab">↥ Списание (руководство)</button>
+      <button class="tab" data-tab="intake-branch" role="tab">↧ Приём (филиал)</button>
+      <button class="tab" data-tab="direct" role="tab">✎ Прямая поставка</button>
+      <button class="tab" data-tab="order" role="tab">＋ Заказ на закупку</button>
+      <button class="tab" data-tab="pending-handout" role="tab">◎ Оплачено, не выдано</button>
+      <button class="tab" data-tab="product-card" role="tab">◈ Карточка товара</button>
+      <button class="tab sk-super" data-tab="suppliers" role="tab">⌂ Поставщики</button>
+      <button class="tab sk-super" data-tab="margin" role="tab">₴ Себестоимость и маржа <span class="role-note" style="margin-left:4px">РУК</span></button>
+    </nav></div>
+
+<main class="wrap">
+
+<!-- ==================== ОБЗОР ОСТАТКОВ (дашборд) ==================== -->
+<section class="form-page active" id="page-overview">
+
+  <div class="stat-row" style="grid-template-columns:repeat(3,1fr)">
+    <div class="stat"><div class="lbl">Наименований на складе</div><div class="val">6</div><div class="sub">во всей компании</div></div>
+    <div class="stat"><div class="lbl">Единиц в наличии</div><div class="val">312</div><div class="sub">центр + все филиалы</div></div>
+    <div class="stat"><div class="lbl">Получено всего</div><div class="val">614</div><div class="sub">накопительно с начала учёта</div></div>
+  </div>
+
+  <div class="sheet">
+    <div class="sheet-head">
+      <div>
+        <div class="doc-no">актуально на 13.07.2026, 09:40</div>
+        <h1>Остатки по товарам</h1>
+        <ul class="ov-places hint" aria-label="Склады и филиалы">
+          <li><b>Центральный склад</b> — Фонтанская дорога, 135 <span class="ov-places-note">отдельный адрес, не филиал</span></li>
+          <li><b>Pro School</b> — Давида Ойстраха, 1</li>
+          <li><b>Sugar School</b> — Заболотного, 67</li>
+          <li><b>White School</b> — Фонтанская дорога, 53</li>
+          <li><b>Urban School</b> — Глушко, 15 <span class="ov-places-note">сейчас улица Князя Ярослава Мудрого</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="sec">
+      <div class="searchbar">
+        <input type="text" class="q" id="ov-q" placeholder="Поиск товара…" aria-label="Поиск товара">
+        <select id="ov-branch" aria-label="Показать филиал">
+          <option value="">Все филиалы</option>
+          <option value="hq">Только центральный склад</option>
+          <option value="b1">Только Pro School · Давида Ойстраха, 1</option>
+          <option value="b2">Только Sugar School · Заболотного, 67</option>
+          <option value="b3">Только White School · Фонтанская дорога, 53</option>
+          <option value="b4">Только Urban School · Глушко, 15</option>
+        </select>
+        <label style="display:flex;align-items:center;gap:6px;font-size:.82rem;color:var(--muted);cursor:pointer;white-space:nowrap">
+          <input type="checkbox" id="ov-show-min" style="width:auto"> показать минимальные остатки
+        </label>
+      </div>
+    </div>
+    <div class="sec" style="padding-top:0;overflow-x:auto">
+      <table class="stock-table" id="ov-table">
+        <thead>
+          <tr>
+            <th class="col-name">Товар</th>
+            <th class="col-hq" title="Фонтанская дорога, 135">ЦС</th>
+            <th title="Pro School · Давида Ойстраха, 1"><span class="th-name">Pro School</span>Ойстраха, 1</th>
+            <th title="Sugar School · Заболотного, 67"><span class="th-name">Sugar School</span>Заболотного, 67</th>
+            <th title="White School · Фонтанская дорога, 53"><span class="th-name">White School</span>Фонтанская, 53</th>
+            <th title="Urban School · Глушко, 15"><span class="th-name">Urban School</span>Глушко, 15</th>
+            <th>Всего в наличии</th>
+            <th>Получено всего</th>
+            <th class="ov-min-col" style="display:none">Мин. остаток</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr data-name="Учебник Solutions A2 (Student's Book)" data-hq="18" data-b1="12" data-b2="8" data-b3="6" data-b4="7" data-received="120">
+            <td class="col-name">Учебник Solutions A2 (Student's Book)</td>
+            <td class="col-hq">18</td><td>12</td><td>8</td><td>6</td><td>7</td>
+            <td class="total">51</td><td class="company">120</td>
+            <td class="ov-min-col" style="display:none"><input type="number" class="ov-min" value="10" min="0"></td>
+          </tr>
+          <tr data-name="Учебник Solutions A2 (Workbook)" data-hq="15" data-b1="10" data-b2="6" data-b3="5" data-b4="6" data-received="110">
+            <td class="col-name">Учебник Solutions A2 (Workbook)</td>
+            <td class="col-hq">15</td><td>10</td><td>6</td><td>5</td><td>6</td>
+            <td class="total">42</td><td class="company">110</td>
+            <td class="ov-min-col" style="display:none"><input type="number" class="ov-min" value="10" min="0"></td>
+          </tr>
+          <tr data-name="Учебник Solutions B1 (Workbook)" data-hq="4" data-b1="1" data-b2="1" data-b3="0" data-b4="1" data-received="60" data-low="1">
+            <td class="col-name">Учебник Solutions B1 (Workbook)</td>
+            <td class="col-hq low">4</td><td class="low">1</td><td class="low">1</td><td class="low">0</td><td class="low">1</td>
+            <td class="total">7</td><td class="company">60</td>
+            <td class="ov-min-col" style="display:none"><input type="number" class="ov-min" value="15" min="0"></td>
+          </tr>
+          <tr data-name="Тетрадь фирменная A5" data-hq="30" data-b1="20" data-b2="12" data-b3="15" data-b4="16" data-received="180">
+            <td class="col-name">Тетрадь фирменная A5</td>
+            <td class="col-hq">30</td><td>20</td><td>12</td><td>15</td><td>16</td>
+            <td class="total">93</td><td class="company">180</td>
+            <td class="ov-min-col" style="display:none"><input type="number" class="ov-min" value="20" min="0"></td>
+          </tr>
+          <tr data-name="Футболка летнего лагеря" data-hq="0" data-b1="3" data-b2="2" data-b3="2" data-b4="2" data-received="40" data-low="1">
+            <td class="col-name">Футболка летнего лагеря</td>
+            <td class="col-hq low">0</td><td>3</td><td>2</td><td>2</td><td>2</td>
+            <td class="total">9</td><td class="company">40</td>
+            <td class="ov-min-col" style="display:none"><input type="number" class="ov-min" value="8" min="0"></td>
+          </tr>
+          <tr data-name="Рюкзак с логотипом школы" data-hq="9" data-b1="3" data-b2="2" data-b3="1" data-b4="5" data-received="104">
+            <td class="col-name">Рюкзак с логотипом школы</td>
+            <td class="col-hq">9</td><td>3</td><td>2</td><td>1</td><td>5</td>
+            <td class="total">20</td><td class="company">104</td>
+            <td class="ov-min-col" style="display:none"><input type="number" class="ov-min" value="12" min="0"></td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="note calm" style="margin-top:14px">
+        <span class="ic">i</span>
+        <span>Закупочная стоимость в этом обзоре не показывается — только количество. Себестоимость доступна руководству и бухгалтерии (уровень супер-админа) в отчёте по накладным.</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet" style="margin-top:20px">
+    <div class="sheet-head">
+      <div>
+        <div class="doc-no">актуально на 13.07.2026, 09:40</div>
+        <h1>Заказы от филиалов — что нужно купить или привезти</h1>
+        <div class="hint" style="margin-top:6px">Сводно по товару. Строка исчезает, когда админ филиала закрывает её при приёме на своём складе.</div>
+      </div>
+    </div>
+    <div class="sec" style="overflow-x:auto">
+      <table class="stock-table" id="ord-summary-table">
+        <thead>
+          <tr>
+            <th class="col-name">Товар</th>
+            <th><span class="th-name">Pro School</span>Ойстраха, 1</th>
+            <th><span class="th-name">Sugar School</span>Заболотного, 67</th>
+            <th><span class="th-name">White School</span>Фонтанская, 53</th>
+            <th><span class="th-name">Urban School</span>Глушко, 15</th>
+            <th class="col-hq">Всего нужно</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="col-name">Учебник Solutions B1 (Workbook)</td>
+            <td>15</td><td>12</td><td>—</td><td>—</td>
+            <td class="col-hq">27</td>
+          </tr>
+          <tr>
+            <td class="col-name">Футболка летнего лагеря, 140 см</td>
+            <td>8</td><td>—</td><td>—</td><td>—</td>
+            <td class="col-hq">8</td>
+          </tr>
+          <tr>
+            <td class="col-name">Тетрадь фирменная A5</td>
+            <td>—</td><td>—</td><td>—</td><td>20</td>
+            <td class="col-hq">20</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== ЖУРНАЛ ДОКУМЕНТОВ ==================== -->
+<section class="form-page" id="page-journal">
+  <div class="sheet">
+    <div class="sheet-head">
+      <div>
+        <div class="doc-no">все операции склада, компания</div>
+        <h1>Журнал документов</h1>
+        <div class="hint" style="margin-top:6px">Каждая проведённая, черновая или отменённая операция — здесь. Клик по строке разворачивает содержимое.</div>
+      </div>
+    </div>
+    <div class="sec">
+      <div class="filters" id="j-filters">
+        <span class="chip active" data-f="all">Все</span>
+        <span class="chip" data-f="draft">Черновики</span>
+        <span class="chip" data-f="transit">В пути</span>
+        <span class="chip" data-f="mismatch">С расхождением</span>
+        <span class="chip" data-f="intake-hq">Приём (ЦС)</span>
+        <span class="chip" data-f="dispatch-hq">Списание (ЦС)</span>
+        <span class="chip" data-f="intake-branch">Приём (филиал)</span>
+        <span class="chip" data-f="order">Заказы</span>
+      </div>
+
+      <div class="jlist" id="j-list">
+
+        <div class="jrow" data-tags="draft intake-hq" data-detail="j-d1">
+          <span class="jstatus st-draft">Черновик</span>
+          <span>Приём на ЦС · Kanc-Trade ЧП · РН-4488</span>
+          <span class="jdate">сегодня, 09:12</span>
+          <span></span>
+          <span class="jamount">—</span>
+          <span class="jarrow">›</span>
+        </div>
+        <div class="jdetail" id="j-d1">
+          <div class="jdetail-head">
+            <div><b>ПР-ЦС-000078</b> · черновик, не проведён · создал М.В. Михаил Викторович</div>
+            <div class="jdetail-actions">
+              <button class="btn-sm">Открыть и продолжить</button>
+              <button class="btn-sm danger">Удалить черновик</button>
+            </div>
+          </div>
+          <table>
+            <thead><tr><th>Товар</th><th>Кол-во</th></tr></thead>
+            <tbody>
+              <tr><td>Тетрадь фирменная A5</td><td>50</td></tr>
+              <tr><td>Рюкзак с логотипом школы</td><td>12</td></tr>
+            </tbody>
+          </table>
+          <div class="hint">Себестоимость скрыта — видна только на экране «Себестоимость и маржа».</div>
+        </div>
+
+        <div class="jrow" data-tags="transit dispatch-hq" data-detail="j-d2">
+          <span class="jstatus st-transit">В пути</span>
+          <span>Списание с ЦС · перевод на Давида Ойстраха, 1</span>
+          <span class="jdate">11.07.2026</span>
+          <span></span>
+          <span class="jamount">20 ед.</span>
+          <span class="jarrow">›</span>
+        </div>
+        <div class="jdetail" id="j-d2">
+          <div class="jdetail-head">
+            <div><b>РАС-ЦС-000028</b> · проведён 11.07.2026 · М.В. Михаил Викторович</div>
+            <div class="jdetail-actions">
+              <button class="btn-sm" onclick="window.print()">🖶 Печать</button>
+              <button class="btn-sm danger">Отменить (сторно)</button>
+            </div>
+          </div>
+          <table>
+            <thead><tr><th>Товар</th><th>Кол-во</th></tr></thead>
+            <tbody>
+              <tr><td>Учебник Solutions A2 (Student's Book)</td><td>10</td></tr>
+              <tr><td>Учебник Solutions A2 (Workbook)</td><td>10</td></tr>
+            </tbody>
+          </table>
+          <div class="note calm" style="margin-top:0">
+            <span class="ic">i</span>
+            <span>Ожидает подтверждения на филиале «Давида Ойстраха, 1». Статус сменится на «Принято» или «Принято с расхождением» после проведения приёма.</span>
+          </div>
+        </div>
+
+        <div class="jrow" data-tags="mismatch intake-branch" data-detail="j-d3">
+          <span class="jstatus st-mismatch">Расхождение</span>
+          <span>Приём филиала · Заболотного, 67 · от РАС-ЦС-000019</span>
+          <span class="jdate">04.06.2026</span>
+          <span></span>
+          <span class="jamount">5 из 6</span>
+          <span class="jarrow">›</span>
+        </div>
+        <div class="jdetail" id="j-d3">
+          <div class="jdetail-head">
+            <div><b>ПР-ФЛ-000098</b> · проведён 04.06.2026 · администратор филиала</div>
+            <div class="jdetail-actions">
+              <button class="btn-sm" onclick="window.print()">🖶 Печать</button>
+            </div>
+          </div>
+          <table>
+            <thead><tr><th>Товар</th><th>Ожидалось</th><th>Принято</th><th>Причина</th></tr></thead>
+            <tbody>
+              <tr><td>Словарь Oxford Essential</td><td>6</td><td class="jamount" style="color:var(--danger)">5</td><td>1 экземпляр с порванной обложкой</td></tr>
+            </tbody>
+          </table>
+          <div class="note" style="margin-top:0">
+            <span class="ic">!</span>
+            <span>Недостача 1 шт. ещё не списана и не закрыта руководством. Требуется решение: списать как брак или запросить довоз.</span>
+          </div>
+        </div>
+
+        <div class="jrow" data-tags="order" data-detail="j-d4">
+          <span class="jstatus st-posted">Открыт</span>
+          <span>Заказ на закупку · Давида Ойстраха, 1</span>
+          <span class="jdate">обновлён сегодня</span>
+          <span></span>
+          <span class="jamount">2 поз.</span>
+          <span class="jarrow">›</span>
+        </div>
+        <div class="jdetail" id="j-d4">
+          <div class="jdetail-head">
+            <div><b>ЗАК-000031</b> · всегда открыт для правок · Марина О., администратор</div>
+            <div class="jdetail-actions"><button class="btn-sm">Открыть заказ</button></div>
+          </div>
+          <table>
+            <thead><tr><th>Товар</th><th>Нужно</th><th>Остаток на ЦС</th></tr></thead>
+            <tbody>
+              <tr><td>Учебник Solutions B1 (Workbook)</td><td>15</td><td>4</td></tr>
+              <tr><td>Футболка летнего лагеря, 140 см</td><td>8</td><td>нет</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="jrow" data-tags="intake-hq" data-detail="j-d5">
+          <span class="jstatus st-posted">Проведён</span>
+          <span>Приём на ЦС · ФЛП Дмитренко (Dinternal Books) · РН-4412</span>
+          <span class="jdate">10.07.2026</span>
+          <span></span>
+          <span class="jamount">40 ед.</span>
+          <span class="jarrow">›</span>
+        </div>
+        <div class="jdetail" id="j-d5">
+          <div class="jdetail-head">
+            <div><b>ПР-ЦС-000077</b> · проведён 10.07.2026 · М.В. Михаил Викторович</div>
+            <div class="jdetail-actions">
+              <button class="btn-sm" onclick="window.print()">🖶 Печать</button>
+              <button class="btn-sm danger">Отменить (сторно)</button>
+            </div>
+          </div>
+          <table>
+            <thead><tr><th>Товар</th><th>Кол-во</th><th>Закупка, ₴ <span class="role-note">РУК</span></th></tr></thead>
+            <tbody>
+              <tr><td>Учебник Solutions A2 (Student's Book)</td><td>20</td><td>470,00</td></tr>
+              <tr><td>Учебник Solutions A2 (Workbook)</td><td>20</td><td>390,00</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="jrow" data-tags="dispatch-hq" data-detail="j-d6">
+          <span class="jstatus st-void">Отменён</span>
+          <span>Списание с ЦС · брак — 3 экз. подмокли при хранении</span>
+          <span class="jdate">28.06.2026</span>
+          <span></span>
+          <span class="jamount">3 ед.</span>
+          <span class="jarrow">›</span>
+        </div>
+        <div class="jdetail" id="j-d6">
+          <div class="jdetail-head">
+            <div><b>РАС-ЦС-000024</b> · отменено 29.06.2026 · создано по ошибке (задвоение)</div>
+          </div>
+          <div class="note calm" style="margin-top:0">
+            <span class="ic">i</span>
+            <span>Документ отменён сторно-проводкой РАС-ЦС-000024-СТ. Остатки ЦС восстановлены на момент отмены. Оригинал виден только для истории.</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== ПРИЁМ (РУКОВОДСТВО) ==================== -->
+<section class="form-page sk-super" id="page-intake-hq">
+  <div class="sheet">
+    <div class="sheet-head">
+      <div>
+        <div class="doc-no">ПР-ЦС-000077 · создано 13.07.2026, М.В. Михаил Викторович (руководство)</div>
+        <h1>Приём на центральный склад <span class="role-note">● видно только руководству и бухгалтерии</span></h1>
+        <div class="hint" style="margin-top:6px">
+          Адрес склада:
+          <input type="text" id="hq-address" value="Фонтанская дорога, 135" style="display:inline-block;width:260px;padding:3px 8px;margin-left:4px">
+        </div>
+      </div>
+      <span class="pill pill-draft">Черновик</span>
+    </div>
+
+    <div class="sec">
+      <div class="sec-title"><span class="n">01</span> Поставка</div>
+      <div class="grid">
+        <div class="field">
+          <label class="req" for="ihq-supplier">Поставщик</label>
+          <input type="text" id="ihq-supplier" list="ihq-supplier-list" placeholder="Поиск или новый поставщик…" value="ФЛП Дмитренко (Dinternal Books)">
+          <datalist id="ihq-supplier-list">
+            <option value="ФЛП Дмитренко (Dinternal Books)"></option>
+            <option value="Свои книги"></option>
+            <option value="Kanc-Trade ЧП"></option>
+          </datalist>
+          <div class="hint" id="ihq-own-hint" style="display:none">Себестоимость — реальная стоимость печати одного комплекта, вносится как обычно.</div>
+        </div>
+        <div class="field">
+          <label class="req" for="ihq-invoice">№ расходной накладной поставщика</label>
+          <input type="text" id="ihq-invoice" class="mono" value="РН-4412">
+          <div class="hint">Обязателен для учёта в системе предприятия. В форме приёма филиала не используется.</div>
+        </div>
+        <div class="field">
+          <label for="ihq-date">Дата накладной</label>
+          <input type="date" id="ihq-date" value="2026-07-10">
+        </div>
+        <div class="field">
+          <label for="ihq-basis">Основание, если по факту прямой поставки</label>
+          <select id="ihq-basis">
+            <option value="">— обычная закупка, без предварительного подтверждения —</option>
+            <option value="DP-0012">Прямая поставка DP-0012 · Давида Ойстраха, 1 · 12.07.2026 · 3 коробки, поставщик Dinternal</option>
+            <option value="DP-0013">Прямая поставка DP-0013 · Заболотного, 67 · 12.07.2026 · 1 коробка, без накладной</option>
+          </select>
+          <div class="hint">Если товар уже физически на филиале — свяжите приём с подтверждением, чтобы не путать бухгалтерию</div>
+        </div>
+        <div class="field full">
+          <label>Скан накладной</label>
+          <div class="filebox" role="button" tabindex="0">
+            <span>Перетащите скан или <b>выберите файл</b></span>
+            <span>jpg / png / pdf · до 10 МБ</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-title"><span class="n">02</span> Позиции <span class="role-note">себестоимость видна только руководству и бухгалтерии</span></div>
+      <table class="items" id="ihq-items">
+        <thead><tr>
+          <th style="width:34%">Товар</th><th>Кол-во</th>
+          <th class="money">Закупка, ₴</th><th class="money">Продажа, ₴</th>
+          <th class="money">Сумма закупки</th><th></th>
+        </tr></thead>
+        <tbody>
+          <tr>
+            <td><input type="text" class="i-name" value="Учебник Solutions A2 (Student's Book)" placeholder="Поиск товара или новый…"></td>
+            <td><input type="number" class="qty i-qty" value="20" min="1"></td>
+            <td class="money"><input type="number" class="qty i-cost" value="470" step="0.01" style="width:92px;text-align:right"></td>
+            <td class="money"><input type="number" class="qty i-price" value="620" step="0.01" style="width:92px;text-align:right"></td>
+            <td class="money i-sum">9 400,00</td>
+            <td><button class="row-del" title="Удалить строку" aria-label="Удалить строку">✕</button></td>
+          </tr>
+          <tr>
+            <td><input type="text" class="i-name" value="Учебник Solutions A2 (Workbook)" placeholder="Поиск товара или новый…"></td>
+            <td><input type="number" class="qty i-qty" value="20" min="1"></td>
+            <td class="money"><input type="number" class="qty i-cost" value="390" step="0.01" style="width:92px;text-align:right"></td>
+            <td class="money"><input type="number" class="qty i-price" value="520" step="0.01" style="width:92px;text-align:right"></td>
+            <td class="money i-sum">7 800,00</td>
+            <td><button class="row-del" title="Удалить строку" aria-label="Удалить строку">✕</button></td>
+          </tr>
+        </tbody>
+        <tfoot><tr class="tfoot">
+          <td style="color:var(--muted);font-size:.78rem" id="ihq-count">2 поз. · 40 ед.</td>
+          <td colspan="3" style="text-align:right;color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.06em">Итого закупка</td>
+          <td class="money grand" id="ihq-total">17 200,00 ₴</td>
+          <td></td>
+        </tr></tfoot>
+      </table>
+      <button class="add-row" id="ihq-add">+ Добавить позицию</button>
+      <div class="note calm">
+        <span class="ic">i</span>
+        <span>Приход зачисляется на центральный склад. Чтобы товар появился на филиале, оформите «Списание (руководство)» с целью «Перевод на филиал» — филиал подтвердит получение в своей форме приёма.</span>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-title"><span class="n">03</span> Ответственность</div>
+      <div class="grid">
+        <div class="field">
+          <label class="req" for="ihq-resp">Принял</label>
+          <select id="ihq-resp"><option>М.В. Михаил Викторович — руководство</option><option>Н.А. Наталия Александровна — руководство</option></select>
+        </div>
+        <div class="field full">
+          <label for="ihq-comment">Комментарий</label>
+          <textarea id="ihq-comment" placeholder="Например: 2 экземпляра с браком обложки — не оприходованы, составлен акт"></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== СПИСАНИЕ (РУКОВОДСТВО) ==================== -->
+<section class="form-page sk-mgmt" id="page-dispatch-hq">
+  <div class="sheet">
+    <div class="sheet-head">
+      <div>
+        <div class="doc-no">РАС-ЦС-000031 · создано 13.07.2026, М.В. Михаил Викторович (руководство)</div>
+        <h1>Списание с центрального склада</h1>
+        <div class="hint" style="margin-top:6px">Со склада: <span id="dhq-hq-address" style="font-weight:600;color:var(--ink)">Фонтанская дорога, 135 (центральный склад)</span></div>
+      </div>
+      <span class="pill pill-draft">Черновик</span>
+    </div>
+
+    <div class="sec">
+      <div class="sec-title"><span class="n">01</span> Назначение</div>
+      <div class="choices" style="grid-template-columns:repeat(2,1fr)" role="radiogroup">
+        <label class="choice"><input type="radio" name="dhq-purpose" value="transfer" checked>
+          <div class="box"><b>Перевод на филиал</b><span>Товар едет на филиал. Появится в очереди «Приём филиала» до подтверждения.</span></div>
+        </label>
+        <label class="choice"><input type="radio" name="dhq-purpose" value="writeoff">
+          <div class="box"><b>Брак, порча, потеря</b><span>Товар выбывает без возможности продажи. Требуется акт.</span></div>
+        </label>
+      </div>
+
+      <div class="subform show purpose-target" id="dhq-transfer-target">
+        <div class="grid">
+          <div class="field">
+            <label class="req" for="dhq-branch">Филиал-получатель</label>
+            <select id="dhq-branch">
+              <option>Давида Ойстраха, 1</option>
+              <option>Заболотного, 67</option>
+              <option>Фонтанская дорога, 53</option>
+              <option>Глушко, 15</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="dhq-eta">Ожидаемая дата доставки</label>
+            <input type="date" id="dhq-eta" value="2026-07-15">
+          </div>
+        </div>
+      </div>
+      <div class="grid" style="margin-top:14px">
+        <div class="field">
+          <label for="dhq-date">Дата списания</label>
+          <input type="date" id="dhq-date" value="2026-07-13">
+        </div>
+        <div class="field full">
+          <label for="dhq-comment">Комментарий</label>
+          <textarea id="dhq-comment" placeholder="Например: везём с курьером Новой почты, ТТН будет добавлена по факту отправки"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-title"><span class="n">02</span> Доступно на центральном складе <span class="role-note">Фонтанская дорога, 135</span></div>
+      <div class="hint" style="margin-bottom:10px">Нажмите «Добавить», чтобы включить позицию в списание ниже. Показан только остаток > 0.</div>
+      <div class="pending-list" id="dhq-catalog">
+        <div class="pending-item" data-name="Учебник Solutions A2 (Student's Book)" data-stock="18">
+          <div><div class="no">Учебник Solutions A2 (Student's Book)</div><div class="meta">на ЦС: 18 шт.</div></div>
+          <span class="pick" role="button" tabindex="0">+ Добавить</span>
+        </div>
+        <div class="pending-item" data-name="Учебник Solutions A2 (Workbook)" data-stock="15">
+          <div><div class="no">Учебник Solutions A2 (Workbook)</div><div class="meta">на ЦС: 15 шт.</div></div>
+          <span class="pick" role="button" tabindex="0">+ Добавить</span>
+        </div>
+        <div class="pending-item" data-name="Учебник Solutions B1 (Workbook)" data-stock="4">
+          <div><div class="no">Учебник Solutions B1 (Workbook)</div><div class="meta">на ЦС: 4 шт.</div></div>
+          <span class="pick" role="button" tabindex="0">+ Добавить</span>
+        </div>
+        <div class="pending-item" data-name="Тетрадь фирменная A5" data-stock="30">
+          <div><div class="no">Тетрадь фирменная A5</div><div class="meta">на ЦС: 30 шт.</div></div>
+          <span class="pick" role="button" tabindex="0">+ Добавить</span>
+        </div>
+        <div class="pending-item" data-name="Рюкзак с логотипом школы" data-stock="9">
+          <div><div class="no">Рюкзак с логотипом школы</div><div class="meta">на ЦС: 9 шт.</div></div>
+          <span class="pick" role="button" tabindex="0">+ Добавить</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-title"><span class="n">03</span> Выбрано к списанию</div>
+      <table class="items" id="dhq-items">
+        <thead><tr>
+          <th style="width:40%">Товар</th><th>Остаток на ЦС</th><th>Списать</th><th></th>
+        </tr></thead>
+        <tbody>
+          <tr data-stock="18">
+            <td>Учебник Solutions A2 (Student's Book)</td>
+            <td class="money">18</td>
+            <td><input type="number" class="qty d-qty" value="10" min="0" max="18"></td>
+            <td><button class="row-del" title="Удалить строку" aria-label="Удалить строку">✕</button></td>
+          </tr>
+          <tr data-stock="15">
+            <td>Учебник Solutions A2 (Workbook)</td>
+            <td class="money">15</td>
+            <td><input type="number" class="qty d-qty" value="10" min="0" max="15"></td>
+            <td><button class="row-del" title="Удалить строку" aria-label="Удалить строку">✕</button></td>
+          </tr>
+        </tbody>
+        <tfoot><tr class="tfoot">
+          <td colspan="1" style="color:var(--muted);font-size:.78rem" id="dhq-count">2 поз.</td>
+          <td colspan="1" style="text-align:right;color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.06em">Итого единиц</td>
+          <td class="money grand" id="dhq-total">20</td>
+          <td></td>
+        </tr></tfoot>
+      </table>
+      <div class="hint" id="dhq-empty" style="display:none;padding:10px 0">Список пуст — добавьте позиции из каталога выше.</div>
+      <div class="note" id="dhq-note">
+        <span class="ic">!</span>
+        <span>При проведении будет создан перевод «в пути» на филиал <b id="dhq-note-branch">Давида Ойстраха, 1</b>. Остатки филиала увеличатся только после подтверждения администратором в форме «Приём (филиал)».</span>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-title"><span class="n">04</span> Переводы, отправленные ранее</div>
+      <div class="hint" style="margin-bottom:10px">Статус меняется на «Принято» или «Принято с расхождением», когда филиал проведёт приём. Полная история — в «Журнале документов».</div>
+      <div class="pending-list">
+        <div class="pending-item">
+          <div><div class="no">РАС-ЦС-000028 · Давида Ойстраха, 1</div><div class="meta">2 позиции · 20 ед. · отправлено 11.07.2026</div></div>
+          <span class="badge badge-transit">В пути</span>
+        </div>
+        <div class="pending-item">
+          <div><div class="no">РАС-ЦС-000019 · Заболотного, 67</div><div class="meta">1 позиция · 6 ед. · принято 04.06.2026</div></div>
+          <span class="jstatus st-mismatch">Принято с расхождением</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-title"><span class="n">05</span> Ответственность</div>
+      <div class="field">
+        <label class="req" for="dhq-resp">Списал</label>
+        <select id="dhq-resp"><option>М.В. Михаил Викторович — руководство</option><option>Н.А. Наталия Александровна — руководство</option></select>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== ПРИЁМ (ФИЛИАЛ) ==================== -->
+<section class="form-page" id="page-intake-branch">
+  <div class="sheet">
+    <div class="sheet-head">
+      <div>
+        <div class="doc-no">ПР-ФЛ-000144 · Давида Ойстраха, 1 · Марина О. (администратор)</div>
+        <h1>Приём на склад филиала</h1>
+      </div>
+      <span class="pill pill-draft">Черновик</span>
+    </div>
+
+    <div class="sec">
+      <div class="sec-title"><span class="n">01</span> Откуда приход</div>
+      <div class="field" style="max-width:420px">
+        <label class="req" for="ibr-source">Источник</label>
+        <select id="ibr-source">
+          <option value="hq">От центрального склада (перевод от руководства)</option>
+          <option value="supplier">Напрямую от поставщика</option>
+          <option value="other">Другое</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="sec" id="ibr-pending-sec">
+      <div class="sec-title"><span class="n">02</span> Ожидающие выдачи с ЦС на ваш филиал</div>
+      <div class="hint" style="margin-bottom:10px">Выберите нужную — позиции заполнятся автоматически. Показаны только выдачи со статусом «В пути»; уже принятые сюда не попадают.</div>
+      <div class="pending-list" id="ibr-list">
+        <div class="pending-item sel" data-id="RAS-ЦС-000028">
+          <div>
+            <div class="no">РАС-ЦС-000028 · отправлено 11.07.2026</div>
+            <div class="meta">2 позиции · 20 ед. · ожидаемая доставка 15.07.2026</div>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center">
+            <span class="badge badge-transit">В пути</span>
+            <span class="pick">✓ выбран</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec" id="ibr-catalog-sec" style="display:none">
+      <div class="sec-title"><span class="n">02</span> Что получили</div>
+      <div class="hint" style="margin-bottom:10px">Добавляйте позиции по одной — название ищется по каталогу товаров, но можно вписать и новое.</div>
+      <button class="add-row" id="ibr-add-item" type="button">+ Добавить товар</button>
+    </div>
+
+    <div class="sec">
+      <div class="sec-title"><span class="n">03</span> Проверьте и примите</div>
+      <datalist id="product-catalog">
+        <option value="Учебник Solutions A2 (Student's Book)"></option>
+        <option value="Учебник Solutions A2 (Workbook)"></option>
+        <option value="Учебник Solutions B1 (Workbook)"></option>
+        <option value="Тетрадь фирменная A5"></option>
+        <option value="Футболка летнего лагеря"></option>
+        <option value="Рюкзак с логотипом школы"></option>
+      </datalist>
+      <table class="items" id="ibr-items">
+        <thead><tr>
+          <th style="width:28%">Товар</th><th>Ожидается</th><th>Принято фактически</th>
+          <th>Пополняет заказ</th><th>Кол-во в заказ</th><th>Комментарий</th><th></th>
+        </tr></thead>
+        <tbody>
+          <tr data-name="Учебник Solutions A2 (Student's Book)">
+            <td>Учебник Solutions A2 (Student's Book)</td>
+            <td class="money">10</td>
+            <td><input type="number" class="qty ibr-qty" value="10" min="0" max="10"></td>
+            <td>
+              <select class="ibr-order">
+                <option value="">— не относится к заказу —</option>
+              </select>
+            </td>
+            <td><input type="number" class="qty ibr-order-qty" value="0" min="0" disabled></td>
+            <td><input type="text" placeholder="если недостача — укажите причину"></td>
+            <td></td>
+          </tr>
+          <tr data-name="Учебник Solutions A2 (Workbook)">
+            <td>Учебник Solutions A2 (Workbook)</td>
+            <td class="money">10</td>
+            <td><input type="number" class="qty ibr-qty" value="9" min="0" max="10"></td>
+            <td>
+              <select class="ibr-order">
+                <option value="">— не относится к заказу —</option>
+              </select>
+            </td>
+            <td><input type="number" class="qty ibr-order-qty" value="0" min="0" disabled></td>
+            <td><input type="text" value="1 экземпляр повреждён при перевозке"></td>
+            <td></td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="note calm">
+        <span class="ic">i</span>
+        <span>Строку заказа закрывает не факт прихода на ЦС, а именно это действие — приём на филиале. Указывайте количество вручную, заказ уменьшится ровно на него.</span>
+      </div>
+      <div class="note" id="ibr-note">
+        <span class="ic">!</span>
+        <span>Принято меньше, чем отправлено. При проведении расхождение будет отправлено руководству вместе с документом.</span>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-title"><span class="n">04</span> Ответственность</div>
+      <div class="field">
+        <label class="req" for="ibr-resp">Принял</label>
+        <select id="ibr-resp"><option>Марина О. — администратор, Давида Ойстраха, 1</option></select>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== ПРЯМАЯ ПОСТАВКА (ПОДТВЕРЖДЕНИЕ) ==================== -->
+<section class="form-page" id="page-direct">
+  <div class="sheet">
+    <div class="sheet-head">
+      <div>
+        <div class="doc-no">DP-0014 · Давида Ойстраха, 1 · Марина О. (администратор)</div>
+        <h1>Подтверждение прямой поставки</h1>
+      </div>
+      <span class="pill pill-warn">Не влияет на остатки</span>
+    </div>
+
+    <div class="sec">
+      <div class="note calm" style="margin:0 0 16px">
+        <span class="ic">i</span>
+        <span>Используйте, если поставщик привёз товар прямо на филиал, минуя руководство. Эта форма не приходует товар на склад — она только уведомляет руководство о факте доставки. Оприходование сделает руководство в форме «Приём (центральный склад)», а затем распределит нужное количество по филиалам через «Списание» — вы подтвердите получение как обычно.</span>
+      </div>
+
+      <div class="sec-title" style="padding:0;margin-bottom:14px"><span class="n">01</span> Что привезли</div>
+      <div class="grid">
+        <div class="field">
+          <label for="dp-supplier">Поставщик (если известен)</label>
+          <input type="text" id="dp-supplier" placeholder="Например: Dinternal Books">
+        </div>
+        <div class="field">
+          <label class="req" for="dp-date">Дата доставки</label>
+          <input type="date" id="dp-date" value="2026-07-13">
+        </div>
+        <div class="field full">
+          <label for="dp-desc">Что и сколько привезли (по факту, приблизительно)</label>
+          <textarea id="dp-desc" placeholder="Например: 3 коробки. На одной маркировка «Solutions A2 SB × 20». Водитель сказал, часть коробок — на другой филиал">3 коробки без вскрытия. Водитель сказал, что 1 коробка — для этого филиала, 2 — везёт дальше на Заболотного, 67, попросил расписаться за все 3.</textarea>
+        </div>
+        <div class="field full">
+          <label>Фото коробок / накладная от водителя (если есть)</label>
+          <div class="filebox" role="button" tabindex="0">
+            <span>Перетащите файл или <b>выберите</b></span>
+            <span>jpg / png / pdf · до 10 МБ</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-title"><span class="n">02</span> Кому уходит уведомление</div>
+      <div class="field">
+        <label for="dp-notify">Ответственный в руководстве</label>
+        <select id="dp-notify"><option>М.В. Михаил Викторович</option><option>Н.А. Наталия Александровна</option></select>
+        <div class="hint">Получит задачу «оприходовать прямую поставку DP-0014» в очереди на вкладке «Обзор остатков»</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== ЗАКАЗ НА ЗАКУПКУ ==================== -->
+<section class="form-page" id="page-order">
+  <div class="sheet">
+    <div class="sheet-head">
+      <div>
+        <div class="doc-no">ЗАК-000031 · Давида Ойстраха, 1 · Марина О. (администратор)</div>
+        <h1>Заказ на закупку</h1>
+      </div>
+      <span class="pill pill-warn">Открыт для правок</span>
+    </div>
+
+    <div class="sec">
+      <div class="sec-title"><span class="n">01</span> Что нужно филиалу</div>
+      <div class="hint" style="margin-bottom:10px">Заказ открыт для правок в любой момент — можно менять количество и добавлять позиции даже после отправки, пока руководство не привезло товар.</div>
+      <table class="items" id="ord-items">
+        <thead><tr><th style="width:34%">Товар</th><th title="Есть ли уже на центральном складе">Остаток на ЦС</th><th>Нужно, шт</th><th>Комментарий</th><th></th></tr></thead>
+        <tbody>
+          <tr>
+            <td><input type="text" class="o-name" value="Учебник Solutions B1 (Workbook)" placeholder="Название товара"></td>
+            <td class="money" style="color:var(--danger);font-weight:700">4</td>
+            <td><input type="number" class="qty o-qty" value="15" min="1"></td>
+            <td><input type="text" value="Остаток 2 шт., группа B1 начинает новый модуль 1 сентября"></td>
+            <td><button class="row-del" title="Удалить строку" aria-label="Удалить строку">✕</button></td>
+          </tr>
+          <tr>
+            <td><input type="text" class="o-name" value="Футболка летнего лагеря, 140 см" placeholder="Название товара"></td>
+            <td class="money" style="color:var(--muted)">нет на ЦС</td>
+            <td><input type="number" class="qty o-qty" value="8" min="1"></td>
+            <td><input type="text" value="Размер закончился, есть спрос"></td>
+            <td><button class="row-del" title="Удалить строку" aria-label="Удалить строку">✕</button></td>
+          </tr>
+        </tbody>
+      </table>
+      <button class="add-row" id="ord-add">+ Добавить позицию</button>
+      <div class="note calm">
+        <span class="ic">i</span>
+        <span>Если на ЦС уже есть остаток — это сигнал руководству просто доставить его на филиал (списание «перевод»). Если остатка нет или он ниже нужного — сигнал на закупку у поставщика.</span>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-title"><span class="n">02</span> Срок и приоритет</div>
+      <div class="grid">
+        <div class="field">
+          <label for="ord-need">Нужно к дате</label>
+          <input type="date" id="ord-need" value="2026-08-25">
+        </div>
+        <div class="field">
+          <label for="ord-priority">Приоритет</label>
+          <select id="ord-priority"><option>Обычный</option><option>Срочно</option></select>
+        </div>
+        <div class="field full">
+          <label for="ord-comment">Комментарий для руководства</label>
+          <textarea id="ord-comment" placeholder="Дополнительный контекст, если нужно"></textarea>
+        </div>
+      </div>
+      <div class="note calm">
+        <span class="ic">i</span>
+        <span>Заказ уходит в очередь руководства. После решения — статус «заказан у поставщика», затем товар поступит через обычную цепочку: приём на центральный склад → списание с целью «перевод на филиал» → ваше подтверждение получения.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== ОПЛАЧЕНО, НЕ ВЫДАНО ==================== -->
+<section class="form-page" id="page-pending-handout">
+  <div class="sheet">
+    <div class="sheet-head">
+      <div>
+        <div class="doc-no">создаётся автоматически из чеков продажи</div>
+        <h1>Оплачено, не выдано</h1>
+        <div class="hint" style="margin-top:6px">Учебники и товары, за которые семья уже заплатила, но ещё не забрала. Запись появляется сама при пробитии чека и закрывается отметкой «Выдано».</div>
+      </div>
+    </div>
+    <div class="sec">
+      <div class="searchbar">
+        <input type="text" class="q" id="ph-q" placeholder="Поиск по фамилии семьи или ученика…" aria-label="Поиск">
+        <select id="ph-branch" aria-label="Филиал">
+          <option value="">Все филиалы</option>
+          <option value="Давида Ойстраха, 1">Давида Ойстраха, 1</option>
+          <option value="Заболотного, 67">Заболотного, 67</option>
+          <option value="Фонтанская дорога, 53">Фонтанская дорога, 53</option>
+          <option value="Глушко, 15">Глушко, 15</option>
+        </select>
+      </div>
+      <div class="filters" id="ph-filters" style="margin-top:12px">
+        <span class="chip active" data-f="all">Все</span>
+        <span class="chip" data-f="waiting">Ожидает поступления</span>
+        <span class="chip" data-f="ready">Готово к выдаче</span>
+        <span class="chip" data-f="issued">Выдано</span>
+      </div>
+    </div>
+    <div class="sec" style="padding-top:0">
+      <div class="ph-head">
+        <span>Семья / ученик</span><span>Товар</span><span>Чек</span><span>Филиал</span><span>Статус</span><span></span>
+      </div>
+      <div class="jlist" id="ph-list">
+
+        <div class="ph-row" data-status="ready" data-branch="Давида Ойстраха, 1">
+          <div><div class="who">Коваленко София</div><div class="sub">семья Коваленко</div></div>
+          <div>Учебник Solutions A2 (Student's Book)</div>
+          <div class="receipt">№1187 · 02.07.2026</div>
+          <div>Давида Ойстраха, 1</div>
+          <span class="jstatus st-ready">Готово к выдаче</span>
+          <button class="btn-sm" data-action="issue">Отметить выдачу ✓</button>
+        </div>
+
+        <div class="ph-row" data-status="ready" data-branch="Заболотного, 67">
+          <div><div class="who">Шевченко Олег</div><div class="sub">семья Шевченко</div></div>
+          <div>Словарь Oxford Essential</div>
+          <div class="receipt">№1201 · 08.07.2026</div>
+          <div>Заболотного, 67</div>
+          <span class="jstatus st-ready">Готово к выдаче</span>
+          <button class="btn-sm" data-action="issue">Отметить выдачу ✓</button>
+        </div>
+
+        <div class="ph-row" data-status="waiting" data-branch="Фонтанская дорога, 53">
+          <div><div class="who">Бондаренко Анна</div><div class="sub">семья Бондаренко</div></div>
+          <div>Учебник Solutions B1 (Workbook)</div>
+          <div class="receipt">№1215 · 12.07.2026</div>
+          <div>Фонтанская дорога, 53</div>
+          <span class="jstatus st-waiting">Ожидает поступления</span>
+          <button class="btn-sm" data-action="toorder">+ В заказ на закупку</button>
+        </div>
+
+        <div class="ph-row" data-status="waiting" data-branch="Глушко, 15">
+          <div><div class="who">Кравець Іван</div><div class="sub">семья Кравець</div></div>
+          <div>Учебник Solutions B1 (Workbook)</div>
+          <div class="receipt">№1219 · 13.07.2026</div>
+          <div>Глушко, 15</div>
+          <span class="jstatus st-waiting">Ожидает поступления</span>
+          <button class="btn-sm" data-action="toorder">+ В заказ на закупку</button>
+        </div>
+
+        <div class="ph-row" data-status="issued" data-branch="Глушко, 15">
+          <div><div class="who">Мельник Тарас</div><div class="sub">семья Мельник</div></div>
+          <div>Тетрадь фирменная A5</div>
+          <div class="receipt">№1198 · 05.07.2026</div>
+          <div>Глушко, 15</div>
+          <span class="jstatus st-issued">Выдано 06.07.2026</span>
+          <span class="hint" style="grid-column:6">Марина О.</span>
+        </div>
+
+      </div>
+      <div class="hint" id="ph-empty" style="display:none;padding:14px">Ничего не найдено по этому фильтру.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== КАРТОЧКА ТОВАРА ==================== -->
+<section class="form-page" id="page-product-card">
+  <div class="sheet">
+    <div class="sheet-head">
+      <div class="pc-head">
+        <div class="pc-thumb">📘</div>
+        <div>
+          <div class="doc-no">SKU-0104 · книги</div>
+          <h1>Учебник Solutions A2 (Student's Book)</h1>
+        </div>
+      </div>
+    </div>
+    <div class="sec">
+      <div class="pc-stats">
+        <div class="pc-stat"><div class="v">51</div><div class="l">всего в наличии</div></div>
+        <div class="pc-stat"><div class="v">120</div><div class="l">получено всего</div></div>
+        <div class="pc-stat"><div class="v">18</div><div class="l">на ЦС</div></div>
+        <div class="pc-stat"><div class="v">620,00</div><div class="l">цена продажи, ₴</div></div>
+        <div class="pc-stat sk-super" title="Видно только супер админу"><div class="v">470,00</div><div class="l">себестоимость <span class="role-note" style="margin-left:0">РУК</span></div></div>
+      </div>
+      <div class="hint" style="margin-bottom:10px">Остаток по точкам: ЦС 18 · Давида Ойстраха, 1 — 12 · Заболотного, 67 — 8 · Фонтанская, 53 — 6 · Глушко, 15 — 7</div>
+    </div>
+    <div class="sec">
+      <div class="sec-title"><span class="n">·</span> История движения</div>
+      <div class="pc-move" style="font-size:.68rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)">
+        <span>Дата</span><span>Операция</span><span>Точка</span><span>Кол-во</span><span>Документ</span>
+      </div>
+      <div class="pc-move">
+        <span>13.07.2026</span><span>Приём филиала от ЦС</span><span>Давида Ойстраха, 1</span><span class="plus">+10</span><span class="mono">ПР-ФЛ-000144</span>
+      </div>
+      <div class="pc-move">
+        <span>11.07.2026</span><span>Списание с ЦС — перевод</span><span>ЦС → Давида Ойстраха, 1</span><span class="minus">−10</span><span class="mono">РАС-ЦС-000028</span>
+      </div>
+      <div class="pc-move">
+        <span>10.07.2026</span><span>Приём на ЦС от поставщика</span><span>Центральный склад</span><span class="plus">+20</span><span class="mono">ПР-ЦС-000077</span>
+      </div>
+      <div class="pc-move">
+        <span>28.05.2026</span><span>Возврат от клиента</span><span>Заболотного, 67</span><span class="plus">+2</span><span class="mono">ВТ-000058</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== ПОСТАВЩИКИ ==================== -->
+<section class="form-page sk-super" id="page-suppliers">
+  <div class="sheet">
+    <div class="sheet-head">
+      <div>
+        <div class="doc-no">справочник, только приём на ЦС</div>
+        <h1>Поставщики</h1>
+      </div>
+    </div>
+    <div class="sec">
+      <div class="supplier-card">
+        <div class="s-head">
+          <div><div class="s-name">ФЛП Дмитренко (Dinternal Books)</div><div class="s-meta">Учебники и рабочие тетради · +380 (67) 123-45-67 · dmitrenko@dinternal.ua</div></div>
+          <span class="pill pill-draft">Внешний</span>
+        </div>
+        <div class="s-stats">
+          <span>Поставок: <b>14</b></span>
+          <span>Последняя: <b>10.07.2026</b></span>
+          <span>На сумму (год): <b class="role-note" style="margin-left:0">РУК</b></span>
+        </div>
+      </div>
+      <div class="supplier-card">
+        <div class="s-head">
+          <div><div class="s-name">Свои книги</div><div class="s-meta">Собственное издание школы · внутренний учёт себестоимости печати</div></div>
+          <span class="pill pill-warn">Внутренний</span>
+        </div>
+        <div class="s-stats">
+          <span>Поставок: <b>3</b></span>
+          <span>Последняя: <b>22.06.2026</b></span>
+          <span>Себестоимость комплекта: <b class="role-note" style="margin-left:0">РУК</b></span>
+        </div>
+      </div>
+      <div class="supplier-card">
+        <div class="s-head">
+          <div><div class="s-name">Kanc-Trade ЧП</div><div class="s-meta">Канцтовары, футболки, рюкзаки · +380 (44) 987-65-43</div></div>
+          <span class="pill pill-draft">Внешний</span>
+        </div>
+        <div class="s-stats">
+          <span>Поставок: <b>7</b></span>
+          <span>Последняя: <b>02.06.2026</b></span>
+        </div>
+      </div>
+      <button class="add-row" style="margin-top:6px">+ Добавить поставщика</button>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== СЕБЕСТОИМОСТЬ И МАРЖА ==================== -->
+<section class="form-page sk-super" id="page-margin">
+  <div class="sheet">
+    <div class="sheet-head">
+      <div>
+        <div class="doc-no">только руководство и бухгалтерия</div>
+        <h1>Себестоимость и маржа</h1>
+      </div>
+    </div>
+    <div class="sec" id="margin-gate">
+      <div class="gate">
+        <div class="lock">🔒</div>
+        <div><b>Доступно только руководству и бухгалтерии</b></div>
+        <div class="hint">Администраторы филиалов этот экран не видят вообще — пункт меню для них скрыт, это не просто маскировка данных.</div>
+        <button class="btn btn-primary" id="margin-unlock" style="margin-top:6px">Я руководство — показать демо</button>
+      </div>
+    </div>
+    <div class="sec" id="margin-content" style="display:none">
+      <table class="margin-table">
+        <thead><tr>
+          <th>Товар</th><th>Продано (мес.)</th><th>Выручка, ₴</th><th>Себестоимость, ₴</th><th>Маржа, ₴</th><th>Маржа, %</th>
+        </tr></thead>
+        <tbody>
+          <tr><td>Учебник Solutions A2 (Student's Book)</td><td>34</td><td>21 080,00</td><td>15 980,00</td><td class="pos">5 100,00</td><td class="pos">24,2%</td></tr>
+          <tr><td>Учебник Solutions A2 (Workbook)</td><td>31</td><td>16 120,00</td><td>12 090,00</td><td class="pos">4 030,00</td><td class="pos">25,0%</td></tr>
+          <tr><td>Свои книги — сборник упражнений</td><td>19</td><td>9 500,00</td><td>2 850,00</td><td class="pos">6 650,00</td><td class="pos">70,0%</td></tr>
+          <tr><td>Футболка летнего лагеря</td><td>12</td><td>5 400,00</td><td>3 120,00</td><td class="pos">2 280,00</td><td class="pos">42,2%</td></tr>
+        </tbody>
+      </table>
+      <div class="note calm" style="margin-top:14px">
+        <span class="ic">i</span>
+        <span>«Свои книги» дают наибольшую маржу — печать существенно дешевле закупки у внешнего поставщика.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ---------- панель действий ---------- -->
+<footer class="actions">
+  <div class="actions-inner">
+    <div class="audit-note" id="audit-note">Проведение операций записывается в журнал аудита.</div>
+    <div class="btns" id="btns-overview" style="display:none"></div>
+    <div class="btns" id="btns-intake-hq">
+      <button class="btn">Сохранить черновик</button>
+      <button class="btn btn-primary">Провести — зачислить на центральный склад</button>
+    </div>
+    <div class="btns" id="btns-dispatch-hq" style="display:none">
+      <button class="btn">Сохранить черновик</button>
+      <button class="btn btn-primary">Провести списание</button>
+    </div>
+    <div class="btns" id="btns-intake-branch" style="display:none">
+      <button class="btn">Сохранить черновик</button>
+      <button class="btn btn-primary">Подтвердить приём</button>
+    </div>
+    <div class="btns" id="btns-direct" style="display:none">
+      <button class="btn btn-primary">Отправить руководству</button>
+    </div>
+    <div class="btns" id="btns-order" style="display:none">
+      <button class="btn btn-primary">Сохранить изменения — видно руководству сразу</button>
+    </div>
+  </div>
+</footer>
+
+
+</div></div>
+  </main>
+</div>
+
+<div class="overlay" id="ov-card" onclick="if(event.target===this)closeCard()">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="card-title"></div>
+</div>
+<div class="overlay" id="ov-act" onclick="if(event.target===this)closeAct()">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="act-title"></div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js"></script>
+<script src="staff.js"></script>
+</body>
+</html>
