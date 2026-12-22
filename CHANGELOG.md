@@ -1,7 +1,11 @@
 # Изменения
 
-## Не выпущено
+## 0.1.1 — 22.12.2026
 
+- Исправлено: `TlTable` падал в приложении (`computed is not defined`) — не было явного импорта.
+- Исправлено: `TlButton` и `TlQuickAction` с `to` падали (`resolveComponent` без импорта) — теперь
+  `NuxtLink` из `#components`, как в `TlPageHeader` и `TlPanel`.
+- `npm run check:imports` — ищет пропущенные явные импорты в `src/runtime` (витрина их не ловит).
 - Витрина: наброски экранов «Склад → Остатки» и «Журналы» (`/demo/stock`, `/demo/journals`), перенесены из
   `totaling-manager-next-new` (`/ui-kit-stock`, `/ui-kit-journals`); каркас `layouts/demo.vue`.
 

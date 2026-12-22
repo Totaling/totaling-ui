@@ -97,5 +97,9 @@ npm install ../totaling-ui      # в package.json станет "file:../totaling
 2. Коммит, тег `vX.Y.Z`, push с тегами.
 3. В приложении поменять тег в `package.json` (`#vX.Y.Z`) и `npm install`.
 
-Проверка перед выпуском: `npm run typecheck`, витрина, сборка приложения с пакетом из `npm pack`
+Проверка перед выпуском: `npm run check:imports`, `npm run typecheck`, витрина, сборка приложения с пакетом из `npm pack`
 (так пакет лежит в `node_modules` копией, как после установки из git, а не симлинком).
+
+`check:imports` обязателен: витрина берёт `src/` напрямую, и Nuxt подставляет туда авто-импорты, а в
+`node_modules` — нет. Забытый `import { computed } from 'vue'` на витрине работает, а в приложении роняет
+страницу с 500 (так было с `TlTable` в 0.1.0).

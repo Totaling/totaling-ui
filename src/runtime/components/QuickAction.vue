@@ -4,6 +4,7 @@
 //   иконка сверху, для плиток), radius, iconStyle (plain | badge — иконка в цветном квадрате),
 //   hint — мелкая подпись справа («Ctrl+P»), arrow — стрелка «→» справа.
 import { computed } from 'vue'
+import { NuxtLink } from '#components'
 import { tlPaint } from '../utils/tlVariant'
 import TlIcon from './Icon.vue'
 import type { RouteLocationRaw } from 'vue-router'
@@ -37,7 +38,7 @@ const props = withDefaults(defineProps<Props>(), {
 })
 
 const paint = computed(() => (props.primary ? 'solid' : props.variant))
-const tag = computed(() => (props.to ? resolveComponent('NuxtLink') : 'button'))
+const tag = computed(() => (props.to ? NuxtLink : 'button'))
 const attrs = computed(() => (props.to ? { to: props.to } : { type: 'button', disabled: props.disabled }))
 </script>
 

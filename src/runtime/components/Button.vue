@@ -10,6 +10,7 @@
 // Соответствие прототипу: .btn = neutral outline, .btn-pri = brand solid,
 // .btn-quiet = neutral ghost, .btn-dark = dark solid, .btn-danger = red outline.
 import { computed } from 'vue'
+import { NuxtLink } from '#components'
 import { tlPaint, tlControl } from '../utils/tlVariant'
 import TlIcon from './Icon.vue'
 import TlSpinner from './Spinner.vue'
@@ -44,7 +45,7 @@ const props = withDefaults(defineProps<Props>(), {
 })
 
 const tag = computed(() => {
-  if (props.to) return resolveComponent('NuxtLink')
+  if (props.to) return NuxtLink
   if (props.href) return 'a'
   return 'button'
 })

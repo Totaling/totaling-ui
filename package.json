@@ -1,6 +1,6 @@
 {
   "name": "@totaling/ui",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Набор компонентов Tl* для кабинетов Totaling (manager-next, lab): Nuxt-модуль на Reka UI, без Vuetify.",
   "type": "module",
   "exports": {
@@ -19,6 +19,7 @@
   "scripts": {
     "dev": "nuxt dev playground",
     "build:playground": "nuxt build playground",
+    "check:imports": "node scripts/check-imports.mjs",
     "typecheck": "nuxt prepare playground && vue-tsc --noEmit -p playground/.nuxt/tsconfig.app.json"
   },
   "repository": {

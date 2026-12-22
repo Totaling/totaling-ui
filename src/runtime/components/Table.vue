@@ -13,6 +13,7 @@
 //   stack      — на ширине ≤ 900px строки становятся карточками
 //
 // Ячейки — слотами `cell-<key>` (row, value). Без слота выводится row[key].
+import { computed } from 'vue'
 import type { TlColumn } from '../utils/tlTypes'
 import type { TlColor, TlDensity } from '../utils/tlVariant'
 import TlIcon from './Icon.vue'
